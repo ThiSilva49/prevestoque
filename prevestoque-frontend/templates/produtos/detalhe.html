@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, badge_mov %}
+{% block titulo %}{{ p.nome }}{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div><h1 class="titulo">{{ p.nome }} {% if not p.ativo %}<span class="badge text-bg-secondary fs-6">Inativo</span>{% endif %}</h1>
+    <p class="subtitulo"><span class="sku">{{ p.sku }}</span> · {{ p.categoria or 'Sem categoria' }} · {{ p.fornecedor or 'Sem fornecedor' }} (entrega em {{ p.prazo }} dias)</p></div>
+  <div class="d-flex gap-2">
+    {% if p.ativo %}<a class="btn btn-primary" href="{{ url_for('movimentacoes.nova', produto_id=p.id) }}"><i class="bi bi-plus-circle"></i> Movimentar</a>{% endif %}
+    {% if pode('gerente') %}
+    <a class="btn btn-outline-primary" href="{{ url_for('produtos.form', pid=p.id) }}"><i class="bi bi-pencil"></i> Editar</a>
+    <form method="post" action="{{ url_for('produtos.alternar_ativo', pid=p.id) }}">{{ csrf() }}
+      <button class="btn btn-outline-secondary">{{ 'Desativar' if p.ativo else 'Reativar' }}</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="cartao kpi"><div class="rotulo">Estoque atual</div>
+    <div class="valor {{ 'text-danger' if p.estoque_atual <= p.estoque_minimo }}">{{ p.estoque_atual }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cartao kpi"><div class="rotulo">Estoque mínimo</div><div class="valor">{{ p.estoque_minimo }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cartao kpi"><div class="rotulo">Preço de venda</div><div class="valor">{{ p.preco_venda | moeda }}</div>
+    <div class="small text-secondary">custo {{ p.preco_custo | moeda }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="cartao kpi"><div class="rotulo">O estoque dura</div>
+    <div class="valor">{% if sugestao %}{{ sugestao.cobertura_dias if sugestao.cobertura_dias is not none else '30+' }} dias{% else %}—{% endif %}</div>
+    <div class="small text-secondary">segundo a previsão</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-8"><div class="cartao">
+    <h2>Histórico de vendas e previsão da IA</h2>
+    {% if prev %}
+    <canvas id="grafPrev" height="120" role="img" aria-label="Vendas reais e previsão"></canvas>
+    <p class="small text-secondary mt-2 mb-0">Erro médio do modelo no teste: <strong>{{ prev.mae_modelo | numero(2) }}</strong> un/dia ·
+      média móvel: {{ prev.mae_baseline | numero(2) }} un/dia · λ = {{ prev.lambda_ridge }} · gerada em {{ prev.gerado_em | data_br }}</p>
+    {% else %}
+    <canvas id="grafPrev" height="120"></canvas>
+    <p class="small text-secondary mt-2 mb-0">Ainda não há previsão para este produto.
+      {% if pode('gerente') %}<a href="{{ url_for('ia.previsoes') }}">Gerar previsões</a>{% endif %}</p>
+    {% endif %}
+  </div></div>
+  <div class="col-xl-4"><div class="cartao">
+    <h2>Sugestão de compra</h2>
+    {% if sugestao %}
+      <p class="mb-1"><span class="badge badge-{{ sugestao.status }} text-uppercase">{{ sugestao.status }}</span></p>
+      <div class="display-6 fw-bold">{{ sugestao.quantidade }} <span class="fs-6 fw-normal text-secondary">unidades</span></div>
+      <table class="table table-sm mt-2">
+        <tr><td>Ponto de pedido</td><td class="text-end">{{ sugestao.ponto_pedido | numero }}</td></tr>
+        <tr><td>Estoque de segurança</td><td class="text-end">{{ sugestao.seguranca | numero }}</td></tr>
+        <tr><td>Demanda prevista (30 dias)</td><td class="text-end">{{ prev.demanda_total | numero }}</td></tr>
+        <tr><td>Custo estimado</td><td class="text-end">{{ (sugestao.quantidade * p.preco_custo) | moeda }}</td></tr>
+      </table>
+    {% else %}<p class="text-secondary">Sem previsão disponível.</p>{% endif %}
+  </div></div>
+</div>
+
+<div class="cartao">
+  <h2>Últimas movimentações</h2>
+  <table class="table table-sm">
+    <thead><tr><th>Data</th><th>Tipo</th><th class="text-end">Quantidade</th><th>Usuário</th><th>Observação</th></tr></thead>
+    <tbody>{% for m in movs %}
+      <tr><td>{{ m.data | data_br }}</td><td>{{ badge_mov(m.tipo) }}</td><td class="text-end">{{ m.quantidade }}</td>
+        <td>{{ m.usuario or '—' }}</td><td class="small">{{ m.observacao or '' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-secondary">Sem movimentações.</td></tr>{% endfor %}</tbody>
+  </table>
+  <a class="small" href="{{ url_for('movimentacoes.lista', produto=p.sku) }}">Ver todas</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const hist = {{ historico | tojson }};
+const prev = {{ ({'datas': prev.datas, 'valores': prev.previsao} if prev else {'datas': [], 'valores': []}) | tojson }};
+const labels = hist.map(h => h[0]).concat(prev.datas);
+const reais = hist.map(h => h[1]).concat(prev.datas.map(() => null));
+const previstos = hist.map((h, i) => i === hist.length - 1 ? h[1] : null).concat(prev.valores);
+new Chart(document.getElementById('grafPrev'), {
+  type: 'line',
+  data: { labels, datasets: [
+    { label: 'Vendas reais', data: reais, borderColor: '#146c6a', pointRadius: 0, borderWidth: 1.8, tension: .2 },
+    { label: 'Previsão da IA', data: previstos, borderColor: '#f2a541', borderDash: [6, 4], pointRadius: 0, borderWidth: 2.2, tension: .2 }
+  ] },
+  options: { interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } } } }
+});
+</script>
+{% endblock %}

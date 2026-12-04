@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Usuário{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">{{ 'Editar usuário' if uid else 'Novo usuário' }}</h1>
+<p class="subtitulo">{{ 'Deixe a senha em branco para mantê-la.' if uid else 'A senha precisa ter pelo menos 6 caracteres.' }}</p>
+<div class="cartao" style="max-width:640px">
+<form method="post" class="row g-3">
+  {{ csrf() }}
+  <div class="col-12"><label class="form-label" for="nome">Nome</label>
+    <input class="form-control" id="nome" name="nome" required value="{{ u.nome if u else '' }}"></div>
+  <div class="col-12"><label class="form-label" for="email">E-mail</label>
+    <input class="form-control" id="email" name="email" type="email" required value="{{ u.email if u else '' }}"></div>
+  <div class="col-md-6"><label class="form-label" for="perfil">Perfil</label>
+    <select class="form-select" id="perfil" name="perfil">
+      {% for k, v in NOMES_PERFIS.items() %}<option value="{{ k }}" {{ 'selected' if u and u.perfil == k }}>{{ v }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-6"><label class="form-label" for="senha">Senha</label>
+    <input class="form-control" id="senha" name="senha" type="password" autocomplete="new-password" {{ '' if uid else 'required' }}></div>
+  <div class="col-12"><div class="form-check">
+    <input class="form-check-input" type="checkbox" id="ativo" name="ativo" value="1" {{ 'checked' if not u or u.ativo }}>
+    <label class="form-check-label" for="ativo">Usuário ativo</label></div></div>
+  <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.usuarios') }}">Cancelar</a></div>
+</form>
+</div>
+{% endblock %}

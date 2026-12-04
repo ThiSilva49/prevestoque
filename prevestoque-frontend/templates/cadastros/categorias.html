@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Categorias{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Categorias</h1>
+<p class="subtitulo">Categorias com produtos vinculados não podem ser excluídas.</p>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="cartao"><table class="table">
+    <thead><tr><th>Nome</th><th class="text-end">Produtos</th><th></th></tr></thead>
+    <tbody>{% for c in itens %}
+      <tr><td>{{ c.nome }}</td><td class="text-end">{{ c.n_produtos }}</td>
+        <td class="text-end">{% if not c.n_produtos %}
+          <form method="post" action="{{ url_for('cadastros.excluir_categoria', cid=c.id) }}">{{ csrf() }}
+            <button class="btn btn-sm btn-outline-danger" aria-label="Excluir {{ c.nome }}"><i class="bi bi-trash"></i></button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div></div>
+  <div class="col-lg-5"><div class="cartao">
+    <h2>Nova categoria</h2>
+    <form method="post" class="d-flex gap-2">{{ csrf() }}
+      <input class="form-control" name="nome" required placeholder="Nome da categoria" aria-label="Nome da categoria">
+      <button class="btn btn-primary">Adicionar</button></form>
+  </div></div>
+</div>
+{% endblock %}

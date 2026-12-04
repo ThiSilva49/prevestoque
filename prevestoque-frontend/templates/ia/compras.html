@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Sugestão de compra{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div><h1 class="titulo">Sugestão de compra</h1>
+    <p class="subtitulo">Quanto comprar de cada produto, com base na demanda prevista, no prazo do fornecedor e no erro do modelo.</p></div>
+  {% if itens %}<a class="btn btn-outline-primary" href="{{ url_for('ia.compras', formato='csv') }}"><i class="bi bi-download"></i> Exportar pedido (CSV)</a>{% endif %}
+</div>
+{% if not itens %}
+  <div class="cartao"><p class="mb-0">Ainda não há previsões. <a href="{{ url_for('ia.previsoes') }}">Gere as previsões</a> primeiro.</p></div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="cartao kpi alerta"><div class="rotulo">Compras urgentes</div><div class="valor">{{ urgentes }}</div>
+    <div class="small text-secondary">estoque abaixo do ponto de pedido</div></div></div>
+  <div class="col-md-4"><div class="cartao kpi"><div class="rotulo">Itens a comprar</div><div class="valor">{{ itens | selectattr('quantidade') | list | length }}</div></div></div>
+  <div class="col-md-4"><div class="cartao kpi"><div class="rotulo">Custo total do pedido</div><div class="valor">{{ total | moeda }}</div></div></div>
+</div>
+<div class="cartao mb-3"><div class="table-responsive">
+<table class="table table-sm table-hover">
+  <thead><tr><th>Status</th><th>Produto</th><th>Fornecedor</th><th class="text-end">Estoque</th><th class="text-end">Dura (dias)</th>
+    <th class="text-end">Ponto de pedido</th><th class="text-end">Comprar</th><th class="text-end">Custo</th></tr></thead>
+  <tbody>{% for i in itens %}
+    <tr><td><span class="badge badge-{{ i.status }} text-uppercase">{{ i.status }}</span></td>
+      <td><a href="{{ url_for('produtos.detalhe', pid=i.produto_id) }}">{{ i.nome }}</a> <span class="sku">{{ i.sku }}</span></td>
+      <td class="small">{{ i.fornecedor or '—' }} ({{ i.prazo }}d)</td>
+      <td class="text-end">{{ i.estoque_atual }}</td>
+      <td class="text-end">{{ i.cobertura_dias if i.cobertura_dias is not none else '30+' }}</td>
+      <td class="text-end">{{ i.ponto_pedido | numero }}</td>
+      <td class="text-end fw-bold">{{ i.quantidade or '—' }}</td>
+      <td class="text-end">{{ i.custo | moeda if i.quantidade else '—' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+<div class="cartao small">
+  <h2>Regra de cálculo</h2>
+  <div class="formula mb-2">segurança = 1,65 · σ · √prazo &nbsp;&nbsp;|&nbsp;&nbsp; ponto de pedido = demanda(prazo) + segurança<br>
+    comprar = demanda(prazo + 14 dias) + segurança − estoque atual</div>
+  <p class="mb-0"><strong>Urgente</strong>: o estoque já está no ponto de pedido (ou abaixo do mínimo), então a mercadoria pode acabar antes de chegar.
+    <strong>Planejar</strong>: há necessidade de compra para cobrir os próximos 14 dias depois da entrega. z = 1,65 equivale a ~95% de nível de serviço.</p>
+</div>
+{% endblock %}

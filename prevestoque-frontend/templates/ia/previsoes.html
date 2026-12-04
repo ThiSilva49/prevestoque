@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Previsão de demanda{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Previsão de demanda</h1>
+<p class="subtitulo">Modelo de regressão Ridge implementado do zero, treinado por produto e avaliado contra a média móvel.</p>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="cartao">
+    <h2>Gerar novas previsões ({{ horizonte }} dias)</h2>
+    <form method="post">{{ csrf() }}
+      <label class="form-label small" for="modo">Motor de processamento</label>
+      <select class="form-select mb-3" id="modo" name="modo">
+        {% for k, v in modos.items() if k != 'python_puro' %}<option value="{{ k }}" {{ 'selected' if k == 'numpy_lote' }}>{{ v }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Treinar e prever todos os produtos</button>
+    </form>
+  </div></div>
+  <div class="col-lg-7"><div class="cartao">
+    <h2>Resultado do último treinamento</h2>
+    {% if resumo %}
+    <div class="row text-center">
+      <div class="col"><div class="display-6 fw-bold" style="color:var(--pe-medio)">{{ '%.0f' | format(resumo.ganho) }}%</div>
+        <div class="small text-secondary">menos erro que a média móvel</div></div>
+      <div class="col"><div class="display-6 fw-bold">{{ resumo.vence }}/{{ resumo.n }}</div>
+        <div class="small text-secondary">produtos em que a IA venceu</div></div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">Gerado em {{ resumo.gerado_em | data_br }} · motor: {{ modos.get(resumo.modo, resumo.modo) }}</p>
+    {% else %}<p class="text-secondary mb-0">Nenhuma previsão gerada ainda. Clique em “Treinar e prever”.</p>{% endif %}
+  </div></div>
+</div>
+
+{% if itens %}
+<div class="cartao mb-3"><div class="table-responsive">
+<table class="table table-sm table-hover">
+  <thead><tr><th>Produto</th><th class="text-end">Demanda prevista (30d)</th><th class="text-end">Erro IA</th>
+    <th class="text-end">Erro média móvel</th><th style="width:170px">Ganho</th><th class="text-end">λ</th></tr></thead>
+  <tbody>{% for i in itens %}
+    <tr><td><a href="{{ url_for('produtos.detalhe', pid=i.produto_id) }}">{{ i.nome }}</a> <span class="sku">{{ i.sku }}</span></td>
+      <td class="text-end">{{ i.demanda_total | numero }}</td>
+      <td class="text-end">{{ i.mae_modelo | numero(2) }}</td><td class="text-end">{{ i.mae_baseline | numero(2) }}</td>
+      <td><div class="d-flex align-items-center gap-2"><div class="barra-ganho flex-grow-1"><div style="width:{{ [[i.ganho, 0]|max, 100]|min }}%"></div></div>
+        <span class="small {{ 'text-danger' if i.ganho < 0 }}">{{ '%.0f' | format(i.ganho) }}%</span></div></td>
+      <td class="text-end small">{{ i.lambda_ridge }}</td></tr>
+  {% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+
+<div class="cartao">
+  <h2><i class="bi bi-info-circle"></i> Como o modelo funciona</h2>
+  <div class="row g-3 small">
+    <div class="col-lg-6">
+      <p>Para cada produto, o sistema monta uma tabela onde cada linha é um dia e as colunas são
+        <strong>{{ features | length }} variáveis</strong>: {{ features | join(', ') }}.</p>
+      <p>Os pesos são calculados pela fórmula fechada da regressão Ridge, com as variáveis padronizadas:</p>
+      <div class="formula">w = (ZᵀZ + λI)⁻¹ · Zᵀ(y − ȳ)</div>
+    </div>
+    <div class="col-lg-6">
+      <ol class="mb-0">
+        <li><strong>Validação cruzada temporal:</strong> λ ∈ {{ lambdas | join(', ') }} é escolhido em 3 janelas de 14 dias.</li>
+        <li><strong>Teste honesto:</strong> os últimos 28 dias ficam escondidos do treino e comparamos o erro com a média móvel de 28 dias.</li>
+        <li><strong>Previsão recursiva:</strong> cada dia previsto vira entrada para prever o seguinte.</li>
+        <li>O erro (σ) medido no teste alimenta o <strong>estoque de segurança</strong> da sugestão de compra.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+{% endblock %}

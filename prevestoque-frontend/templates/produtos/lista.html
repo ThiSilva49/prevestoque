@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacao %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start">
+  <div><h1 class="titulo">Produtos</h1><p class="subtitulo">{{ total }} produto(s) encontrado(s).</p></div>
+  {% if pode('gerente') %}<a class="btn btn-primary" href="{{ url_for('produtos.form') }}"><i class="bi bi-plus-lg"></i> Novo produto</a>{% endif %}
+</div>
+<div class="cartao">
+  <form class="row g-2 mb-3">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ busca }}" placeholder="Nome ou SKU" aria-label="Busca"></div>
+    <div class="col-md-3"><select class="form-select" name="categoria" aria-label="Categoria">
+      <option value="">Todas as categorias</option>
+      {% for c in categorias %}<option value="{{ c.id }}" {{ 'selected' if categoria == c.id|string }}>{{ c.nome }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2"><select class="form-select" name="situacao" aria-label="Situação">
+      {% for v, t in [('ativos','Ativos'),('alerta','Abaixo do mínimo'),('inativos','Inativos'),('todos','Todos')] %}
+      <option value="{{ v }}" {{ 'selected' if situacao == v }}>{{ t }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filtrar</button></div>
+  </form>
+  <div class="table-responsive">
+  <table class="table table-hover">
+    <thead><tr><th>Produto</th><th>Categoria</th><th>Fornecedor</th><th class="text-end">Preço</th>
+      <th class="text-end">Estoque</th><th class="text-end">Mínimo</th><th></th></tr></thead>
+    <tbody>
+    {% for p in itens %}
+      <tr class="{{ 'text-secondary' if not p.ativo }}">
+        <td><a href="{{ url_for('produtos.detalhe', pid=p.id) }}" class="fw-semibold">{{ p.nome }}</a><br><span class="sku">{{ p.sku }}</span></td>
+        <td>{{ p.categoria or '—' }}</td><td class="small">{{ p.fornecedor or '—' }}</td>
+        <td class="text-end">{{ p.preco_venda | moeda }}</td>
+        <td class="text-end fw-semibold {{ 'text-danger' if p.ativo and p.estoque_atual <= p.estoque_minimo }}">{{ p.estoque_atual }}</td>
+        <td class="text-end">{{ p.estoque_minimo }}</td>
+        <td class="text-end">
+          {% if not p.ativo %}<span class="badge text-bg-secondary">Inativo</span>
+          {% elif p.estoque_atual <= p.estoque_minimo %}<span class="badge text-bg-danger">Repor</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-secondary py-4">Nenhum produto encontrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {{ paginacao(pagina, paginas, 'produtos.lista') }}
+</div>
+{% endblock %}

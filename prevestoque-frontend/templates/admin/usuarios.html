@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Usuários{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start">
+  <div><h1 class="titulo">Usuários</h1><p class="subtitulo">Perfis: operador (movimenta estoque), gerente (+ IA, compras, cadastros e relatórios) e administrador (+ usuários e auditoria).</p></div>
+  <a class="btn btn-primary" href="{{ url_for('admin.usuario') }}"><i class="bi bi-person-plus"></i> Novo usuário</a>
+</div>
+<div class="cartao"><table class="table table-hover">
+  <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Criado em</th></tr></thead>
+  <tbody>{% for u in itens %}
+    <tr class="{{ 'text-secondary' if not u.ativo }}"><td><a href="{{ url_for('admin.usuario', uid=u.id) }}">{{ u.nome }}</a></td><td>{{ u.email }}</td>
+      <td>{{ NOMES_PERFIS[u.perfil] }}</td>
+      <td>{% if u.ativo %}<span class="badge text-bg-success">Ativo</span>{% else %}<span class="badge text-bg-secondary">Inativo</span>{% endif %}</td>
+      <td>{{ u.criado_em | data_br }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

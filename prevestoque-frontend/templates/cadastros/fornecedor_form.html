@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Fornecedor{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">{{ 'Editar fornecedor' if f and f.id else 'Novo fornecedor' }}</h1>
+<p class="subtitulo">&nbsp;</p>
+<div class="cartao" style="max-width:720px">
+<form method="post" class="row g-3">
+  {{ csrf() }}
+  <div class="col-12"><label class="form-label" for="nome">Nome</label>
+    <input class="form-control" id="nome" name="nome" required value="{{ f.nome if f else '' }}"></div>
+  <div class="col-md-6"><label class="form-label" for="cnpj">CNPJ</label>
+    <input class="form-control" id="cnpj" name="cnpj" value="{{ (f.cnpj or '') if f else '' }}"></div>
+  <div class="col-md-6"><label class="form-label" for="telefone">Telefone</label>
+    <input class="form-control" id="telefone" name="telefone" value="{{ (f.telefone or '') if f else '' }}"></div>
+  <div class="col-md-8"><label class="form-label" for="email">E-mail</label>
+    <input class="form-control" id="email" name="email" type="email" value="{{ (f.email or '') if f else '' }}"></div>
+  <div class="col-md-4"><label class="form-label" for="prazo">Prazo de entrega (dias)</label>
+    <input class="form-control" id="prazo" name="prazo_entrega_dias" type="number" min="1" max="30" required value="{{ f.prazo_entrega_dias if f else 7 }}"></div>
+  <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Salvar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('cadastros.fornecedores') }}">Cancelar</a></div>
+</form>
+</div>
+{% endblock %}

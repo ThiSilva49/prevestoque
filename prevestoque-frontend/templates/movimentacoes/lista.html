@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacao, badge_mov %}
+{% block titulo %}Movimentações{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start">
+  <div><h1 class="titulo">Movimentações</h1><p class="subtitulo">{{ total | numero }} registro(s).</p></div>
+  <a class="btn btn-primary" href="{{ url_for('movimentacoes.nova') }}"><i class="bi bi-plus-lg"></i> Nova movimentação</a>
+</div>
+<div class="cartao">
+  <form class="row g-2 mb-3">
+    <div class="col-md-4"><input class="form-control" name="produto" value="{{ filtros.produto }}" placeholder="Produto ou SKU" aria-label="Produto"></div>
+    <div class="col-md-2"><select class="form-select" name="tipo" aria-label="Tipo"><option value="">Todos os tipos</option>
+      {% for k, v in TIPOS_MOV.items() %}<option value="{{ k }}" {{ 'selected' if filtros.tipo == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input class="form-control" type="date" name="de" value="{{ filtros.de }}" aria-label="De"></div>
+    <div class="col-md-2"><input class="form-control" type="date" name="ate" value="{{ filtros.ate }}" aria-label="Até"></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filtrar</button></div>
+  </form>
+  <div class="table-responsive">
+  <table class="table table-sm table-hover">
+    <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="text-end">Quantidade</th><th>Usuário</th><th>Observação</th></tr></thead>
+    <tbody>{% for m in itens %}
+      <tr><td>{{ m.data | data_br }}</td>
+        <td><a href="{{ url_for('produtos.detalhe', pid=m.produto_id) }}">{{ m.nome }}</a> <span class="sku">{{ m.sku }}</span></td>
+        <td>{{ badge_mov(m.tipo) }}</td><td class="text-end">{{ m.quantidade }}</td>
+        <td>{{ m.usuario or '—' }}</td><td class="small">{{ m.observacao or '' }}</td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-secondary py-4">Nenhuma movimentação encontrada.</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {{ paginacao(pagina, paginas, 'movimentacoes.lista') }}
+</div>
+{% endblock %}

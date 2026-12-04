@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Nova movimentação{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Nova movimentação</h1>
+<p class="subtitulo">Registre vendas, chegadas de mercadoria ou correções de inventário.</p>
+<div class="row g-3">
+<div class="col-lg-7"><div class="cartao">
+<form method="post" class="row g-3">
+  {{ csrf() }}
+  <div class="col-12"><label class="form-label" for="produto_id">Produto</label>
+    <select class="form-select" id="produto_id" name="produto_id" required>
+      <option value="">Selecione…</option>
+      {% for p in produtos %}<option value="{{ p.id }}" {{ 'selected' if selecionado == p.id }}>{{ p.nome }} ({{ p.sku }}) · saldo {{ p.estoque_atual }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-4"><label class="form-label" for="tipo">Tipo</label>
+    <select class="form-select" id="tipo" name="tipo">
+      <option value="saida" {{ 'selected' if form.tipo == 'saida' }}>Saída (venda)</option>
+      <option value="entrada" {{ 'selected' if form.tipo == 'entrada' }}>Entrada</option>
+      {% if pode('gerente') %}<option value="ajuste" {{ 'selected' if form.tipo == 'ajuste' }}>Ajuste de inventário</option>{% endif %}
+    </select></div>
+  <div class="col-md-4"><label class="form-label" for="quantidade">Quantidade</label>
+    <input class="form-control" id="quantidade" name="quantidade" type="number" required value="{{ form.quantidade or '' }}"></div>
+  <div class="col-md-4"><label class="form-label" for="data">Data</label>
+    <input class="form-control" id="data" name="data" type="date" max="{{ hoje }}" value="{{ form.data or hoje }}"></div>
+  <div class="col-12"><label class="form-label" for="observacao">Observação <span class="text-secondary small">(obrigatória no ajuste)</span></label>
+    <input class="form-control" id="observacao" name="observacao" maxlength="200" value="{{ form.observacao or '' }}"></div>
+  <div class="col-12"><button class="btn btn-primary">Registrar</button></div>
+</form>
+</div></div>
+<div class="col-lg-5"><div class="cartao">
+  <h2>Regras</h2>
+  <ul class="small mb-0">
+    <li>Entradas e saídas exigem quantidade positiva.</li>
+    <li>O estoque nunca fica negativo: uma saída maior que o saldo é recusada.</li>
+    <li>Ajustes (positivos ou negativos) são exclusivos de gerentes e administradores e exigem justificativa.</li>
+    <li>Não é possível lançar movimentações com data futura nem em produtos inativos.</li>
+    <li>Toda movimentação fica registrada na auditoria com o usuário responsável.</li>
+  </ul>
+</div></div>
+</div>
+{% endblock %}

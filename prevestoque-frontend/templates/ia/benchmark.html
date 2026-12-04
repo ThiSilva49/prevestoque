@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Desempenho{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Desempenho do processamento</h1>
+<p class="subtitulo">O mesmo treinamento executado por motores diferentes. Todos chegam ao mesmo resultado; o que muda é o tempo.</p>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="cartao">
+    <h2>Executar benchmark</h2>
+    <form method="post">{{ csrf() }}
+      {% for k, v in modos.items() %}
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="modos" value="{{ k }}" id="m_{{ k }}" checked>
+        <label class="form-check-label" for="m_{{ k }}">{{ v }}</label></div>
+      {% endfor %}
+      {% if not gpu %}<p class="small text-secondary mt-1 mb-2"><i class="bi bi-gpu-card"></i> GPU CUDA não detectada: o motor CuPy aparece aqui
+        automaticamente quando o sistema roda numa máquina com placa NVIDIA e CuPy instalado.</p>{% endif %}
+      <label class="form-label small mt-2" for="n">Quantidade de produtos (máx. {{ n_ativos }})</label>
+      <input class="form-control mb-3" type="number" id="n" name="n_produtos" min="1" max="{{ n_ativos }}" value="{{ [12, n_ativos] | min }}">
+      <button class="btn btn-primary"><i class="bi bi-stopwatch"></i> Medir</button>
+      <p class="small text-secondary mt-2 mb-0">Máquina atual: {{ nucleos }} núcleos lógicos. O Python puro é o mais lento: evite usá-lo com muitos produtos.</p>
+    </form>
+  </div></div>
+  <div class="col-lg-7"><div class="cartao">
+    <h2>Última medição {% if atual %}<span class="small text-secondary fw-normal">({{ atual[0].n_produtos }} produtos × {{ atual[0].n_dias }} dias)</span>{% endif %}</h2>
+    {% if atual %}
+    <canvas id="grafBench" height="150" role="img" aria-label="Tempo de cada motor"></canvas>
+    <table class="table table-sm mt-3">
+      <thead><tr><th>Motor</th><th class="text-end">Tempo</th><th class="text-end">Aceleração</th></tr></thead>
+      <tbody>{% for b in atual %}<tr><td>{{ modos.get(b.modo, b.modo) }}</td><td class="text-end">{{ b.segundos | numero(3) }} s</td>
+        <td class="text-end fw-semibold">{{ b.speedup | numero(1) }}×</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="text-secondary mb-0">Nenhuma medição ainda.</p>{% endif %}
+  </div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="cartao small">
+    <h2>O que cada otimização faz</h2>
+    <dl class="mb-0">
+      <dt>Python puro</dt><dd>Laços e listas, sistema linear resolvido por eliminação de Gauss escrita à mão. É a linha de base.</dd>
+      <dt>NumPy vetorizado</dt><dd>As contas viram operações de matriz em código nativo (BLAS/SIMD); médias móveis em O(n) com soma acumulada.</dd>
+      <dt>Multiprocessamento</dt><dd>Cada produto é independente, então os produtos são divididos entre os núcleos da CPU (paralelismo de dados).
+        Há um custo fixo para iniciar os processos, que só compensa com muitos produtos.</dd>
+      <dt>Em lote</dt><dd>Todos os produtos viram um único tensor (produtos × dias × variáveis) e os sistemas lineares são resolvidos juntos.
+        É o mesmo código que roda na GPU com CuPy/CUDA, onde milhares de núcleos processam os produtos em paralelo.</dd>
+    </dl>
+  </div></div>
+  <div class="col-lg-5"><div class="cartao">
+    <h2>Histórico</h2>
+    <table class="table table-sm small">
+      <thead><tr><th>Quando</th><th class="text-end">Produtos</th><th class="text-end">Melhor</th></tr></thead>
+      <tbody>{% for h in historico %}<tr class="{{ 'table-active' if h.lote == lote }}">
+        <td><a href="{{ url_for('ia.benchmark', lote=h.lote) }}">{{ h.em | data_br }}</a></td><td class="text-end">{{ h.n }}</td>
+        <td class="text-end">{{ h.melhor | numero(1) }}×</td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if atual %}
+<script>
+new Chart(document.getElementById('grafBench'), {
+  type: 'bar',
+  data: { labels: {{ atual | map(attribute='modo') | list | tojson }}.map(m => ({python_puro: 'Python puro', numpy: 'NumPy',
+      numpy_paralelo: 'Multiprocessamento', numpy_lote: 'Em lote (CPU)', gpu_lote: 'GPU (CUDA)'}[m] || m)),
+    datasets: [{ label: 'Segundos', data: {{ atual | map(attribute='segundos') | list | tojson }},
+      backgroundColor: ['#8cc9c3', '#3fa39d', '#146c6a', '#0f3d3e', '#f2a541'] }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false },
+    tooltip: { callbacks: { label: c => c.raw.toFixed(3) + ' s' } } },
+    scales: { x: { title: { display: true, text: 'segundos (menor é melhor)' } }, y: { grid: { display: false } } } }
+});
+</script>
+{% endif %}
+{% endblock %}
