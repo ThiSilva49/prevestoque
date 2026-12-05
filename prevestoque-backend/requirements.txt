@@ -1,0 +1,6 @@
+Flask>=2.2,<4
+numpy>=1.24
+pytest>=7
+
+# Opcional: para rodar o motor na GPU NVIDIA (CUDA 12)
+# cupy-cuda12x>=13
