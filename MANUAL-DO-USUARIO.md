@@ -1,6 +1,6 @@
-# 09 - Manual do Usuário
+# Manual do Usuário
 
-Este manual explica como usar o PrevEstoque no dia a dia. Para instalar e iniciar o sistema, veja o [README](../../README.md) ou dê dois cliques no arquivo `iniciar.bat`, na raiz do projeto.
+Este manual explica como usar o PrevEstoque no dia a dia. Para instalar e iniciar o sistema, veja o [README](README.md), o [Manual Técnico](MANUAL-TECNICO.md) ou dê dois cliques no arquivo `iniciar.bat`, na raiz do projeto.
 
 ## 1. Entrar no sistema
 

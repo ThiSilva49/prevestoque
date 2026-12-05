@@ -271,8 +271,8 @@ prevestoque/
 
 | Documento | Conteúdo |
 |---|---|
-| [Manual do Usuário](prevestoque-backend/docs/09-manual-do-usuario.md) | Como usar cada tela do sistema |
-| [Manual Técnico](prevestoque-backend/docs/10-manual-tecnico.md) | Tecnologias, estrutura, instalação, configuração, segurança, testes e manutenção |
+| [Manual do Usuário](MANUAL-DO-USUARIO.md) | Como usar cada tela do sistema |
+| [Manual Técnico](MANUAL-TECNICO.md) | Tecnologias, estrutura, instalação, configuração, segurança, testes e manutenção |
 | [Requisitos](prevestoque-backend/docs/01-requisitos.md) | Problema, objetivos, perfis, requisitos e regras de negócio |
 | [Casos de uso](prevestoque-backend/docs/02-casos-de-uso.md) | Diagrama e descrição dos casos de uso |
 | [Arquitetura](prevestoque-backend/docs/03-arquitetura.md) | Camadas do sistema, fluxos e decisões técnicas |

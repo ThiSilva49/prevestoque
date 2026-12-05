@@ -1,10 +1,10 @@
-# 10 - Manual Técnico
+# Manual Técnico
 
 Este manual reúne as informações técnicas para quem vai instalar, manter ou evoluir o PrevEstoque. Os detalhes de cada assunto estão nos documentos indicados em cada seção.
 
 ## 1. Visão geral
 
-O PrevEstoque é um sistema web de controle de estoque com previsão de demanda e sugestão de compra para o pequeno varejo. Requisitos, perfis e regras de negócio estão em [01 - Visão geral e requisitos](01-requisitos.md) e os casos de uso em [02 - Casos de uso](02-casos-de-uso.md).
+O PrevEstoque é um sistema web de controle de estoque com previsão de demanda e sugestão de compra para o pequeno varejo. Requisitos, perfis e regras de negócio estão em [01 - Visão geral e requisitos](prevestoque-backend/docs/01-requisitos.md) e os casos de uso em [02 - Casos de uso](prevestoque-backend/docs/02-casos-de-uso.md).
 
 ## 2. Tecnologias
 
@@ -31,7 +31,7 @@ O PrevEstoque é um sistema web de controle de estoque com previsão de demanda 
 | `imagens/` | Telas usadas no README |
 | `iniciar.bat` | Instala e inicia o sistema no Windows |
 
-A arquitetura em camadas e os fluxos principais estão em [03 - Arquitetura](03-arquitetura.md).
+A arquitetura em camadas e os fluxos principais estão em [03 - Arquitetura](prevestoque-backend/docs/03-arquitetura.md).
 
 ## 4. Instalação e execução
 
@@ -74,7 +74,7 @@ Se o arquivo do banco não existir, o sistema cria as tabelas, gera 2 anos de ve
 
 SQLite com chaves estrangeiras ativas. São 8 tabelas: `usuarios`, `categorias`, `fornecedores`, `produtos`, `movimentacoes`, `previsoes`, `benchmarks` e `logs`. O script fica em `prevestoque-backend/prevestoque/schema.sql` e os dados de demonstração são gerados por `seed.py`.
 
-O diagrama entidade-relacionamento, o dicionário de dados e as consultas usadas pela IA estão em [04 - Banco de dados](04-banco-de-dados.md).
+O diagrama entidade-relacionamento, o dicionário de dados e as consultas usadas pela IA estão em [04 - Banco de dados](prevestoque-backend/docs/04-banco-de-dados.md).
 
 ## 7. Componente de IA e otimização
 
@@ -83,7 +83,7 @@ O diagrama entidade-relacionamento, o dicionário de dados e as consultas usadas
 - A previsão de 30 dias alimenta a sugestão de compra (estoque de segurança e ponto de pedido).
 - O mesmo cálculo roda em quatro motores: Python puro, NumPy, multiprocessamento e em lote (com opção de GPU).
 
-Detalhes, fórmulas e resultados dos benchmarks em [05 - IA e otimização](05-ia-e-otimizacao.md).
+Detalhes, fórmulas e resultados dos benchmarks em [05 - IA e otimização](prevestoque-backend/docs/05-ia-e-otimizacao.md).
 
 Para rodar o benchmark pela linha de comando:
 
@@ -94,7 +94,7 @@ python benchmark.py --produtos 10 50 200 1000
 
 ## 8. API REST
 
-Endpoints em JSON que usam a mesma sessão do sistema web: indicadores, produtos, previsão por produto, sugestões de compra e registro de movimentações. Exemplos de requisição e resposta em [06 - API](06-api.md).
+Endpoints em JSON que usam a mesma sessão do sistema web: indicadores, produtos, previsão por produto, sugestões de compra e registro de movimentações. Exemplos de requisição e resposta em [06 - API](prevestoque-backend/docs/06-api.md).
 
 ## 9. Segurança
 
@@ -113,7 +113,7 @@ $env:PYTHONPATH="..\prevestoque-ia"
 pytest
 ```
 
-São 35 testes automatizados que cobrem o núcleo de previsão, as regras de negócio, as telas por perfil e a API. Cada teste usa um banco temporário, sem alterar o banco de demonstração. A lista completa está em [07 - Testes](07-testes.md).
+São 35 testes automatizados que cobrem o núcleo de previsão, as regras de negócio, as telas por perfil e a API. Cada teste usa um banco temporário, sem alterar o banco de demonstração. A lista completa está em [07 - Testes](prevestoque-backend/docs/07-testes.md).
 
 ## 11. Manutenção
 
