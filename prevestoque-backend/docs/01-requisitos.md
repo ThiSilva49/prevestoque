@@ -1,4 +1,4 @@
-# 01 · Visão geral e requisitos
+# 01 - Visão geral e requisitos
 
 ## 1. Problema
 
@@ -60,8 +60,8 @@ Um sistema web que, além do controle de estoque tradicional, **aprende o padrã
 | RNF01 | Senhas armazenadas apenas como hash (PBKDF2/scrypt, via Werkzeug) |
 | RNF02 | Proteção contra CSRF em todos os formulários; API aceita apenas JSON |
 | RNF03 | Consultas SQL sempre parametrizadas (proteção contra SQL injection) |
-| RNF04 | Gerar previsões para 36 produtos × 2 anos de histórico em menos de 1 segundo |
-| RNF05 | Todos os motores de processamento devem produzir o mesmo resultado (diferença < 10⁻⁸) |
+| RNF04 | Gerar previsões para 36 produtos com 2 anos de histórico em menos de 1 segundo |
+| RNF05 | Todos os motores de processamento devem produzir o mesmo resultado (diferença < 10^-8) |
 | RNF06 | Interface responsiva, em português, com rótulos acessíveis em formulários e gráficos |
 | RNF07 | Núcleo computacional desacoplado da web (pode ser usado e testado sozinho) |
 | RNF08 | Instalação com um único comando e dados de demonstração gerados automaticamente |
@@ -79,9 +79,9 @@ Um sistema web que, além do controle de estoque tradicional, **aprende o padrã
 | RN06 | O SKU é único; o preço de venda não pode ser menor que o de custo |
 | RN07 | O saldo do produto só muda por movimentação (nunca é editado diretamente), e a atualização do saldo e o registro da movimentação ocorrem na mesma transação |
 | RN08 | O prazo de entrega do fornecedor fica entre 1 e 30 dias (padrão de 7 dias quando não há fornecedor) |
-| RN09 | Estoque de segurança = 1,65 · σ · √prazo (nível de serviço de ~95%), sendo σ o desvio do erro do modelo no teste |
+| RN09 | Estoque de segurança = 1,65 * sigma * raiz(prazo) (nível de serviço de cerca de 95%), sendo sigma o desvio do erro do modelo no teste |
 | RN10 | Ponto de pedido = demanda prevista durante o prazo + estoque de segurança; abaixo dele a compra é **urgente** |
-| RN11 | Quantidade sugerida = demanda prevista em (prazo + 14 dias) + segurança − estoque atual (nunca abaixo do estoque mínimo) |
+| RN11 | Quantidade sugerida = demanda prevista em (prazo + 14 dias) + segurança - estoque atual (nunca abaixo do estoque mínimo) |
 | RN12 | Uma categoria com produtos vinculados não pode ser excluída |
 | RN13 | O administrador não pode desativar nem rebaixar o próprio usuário |
 | RN14 | São necessários pelo menos 154 dias de histórico de vendas para treinar o modelo |

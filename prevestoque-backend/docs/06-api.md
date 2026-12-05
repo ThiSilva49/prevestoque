@@ -1,4 +1,4 @@
-# 06 · API REST
+# 06 - API REST
 
 Todos os endpoints respondem em JSON e usam a **mesma sessão** do sistema web (é preciso estar logado). Sem login, a resposta é `401`.
 

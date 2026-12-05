@@ -1,25 +1,25 @@
-# 03 · Arquitetura
+# 03 - Arquitetura
 
 ## Visão em camadas
 
 ```mermaid
 flowchart TB
     subgraph Navegador
-        UI[Telas HTML · Bootstrap · Chart.js]
+        UI[Telas HTML - Bootstrap - Chart.js]
     end
     subgraph Web["prevestoque/ (Flask)"]
-        R[rotas/ · blueprints<br>painel, produtos, movimentações,<br>cadastros, ia, relatórios, admin, api]
-        A[auth.py · sessão, perfis, CSRF]
-        S[servicos/ · regras de negócio<br>estoque, previsão, compras, auditoria]
+        R[rotas/ - blueprints<br>painel, produtos, movimentações,<br>cadastros, ia, relatórios, admin, api]
+        A[auth.py - sessão, perfis, CSRF]
+        S[servicos/ - regras de negócio<br>estoque, previsão, compras, auditoria]
     end
     subgraph Nucleo["nucleo/ (núcleo computacional)"]
-        M[motores.py · despacho e multiprocessamento]
+        M[motores.py - despacho e multiprocessamento]
         P1[modelo_python.py]
         P2[modelo_numpy.py]
-        P3[modelo_lote.py · NumPy ou CuPy]
+        P3[modelo_lote.py - NumPy ou CuPy]
     end
     DB[(SQLite<br>schema.sql)]
-    GPU[[GPU NVIDIA · CUDA<br>opcional]]
+    GPU[[GPU NVIDIA - CUDA<br>opcional]]
 
     UI -- HTTP/JSON --> R
     R --> A
@@ -53,8 +53,8 @@ sequenceDiagram
     DB-->>S: linhas
     S->>S: monta séries alinhadas (dias sem venda = 0)
     S->>N: processar(series, ord0, 30, modo)
-    N->>N: validação cruzada → holdout → treino final → previsão recursiva
-    N-->>S: {produto: previsão, erro, σ, λ} + tempo
+    N->>N: validação cruzada, holdout, treino final e previsão recursiva
+    N-->>S: {produto: previsão, erro, sigma, lambda} + tempo
     S->>DB: INSERT previsoes (transação) + log
     S-->>R: n produtos, segundos
     R-->>G: redireciona com mensagem de sucesso
@@ -72,12 +72,12 @@ sequenceDiagram
     O->>R: POST /movimentacoes/nova
     R->>R: valida token CSRF e sessão
     R->>E: registrar_movimentacao(...)
-    E->>E: valida RN01–RN05
+    E->>E: valida RN01 a RN05
     alt regra violada
         E-->>R: RegraNegocioError
         R-->>O: mensagem de erro
     else ok
-        E->>DB: BEGIN · UPDATE produtos · INSERT movimentacoes · COMMIT
+        E->>DB: BEGIN, UPDATE produtos, INSERT movimentacoes, COMMIT
         E->>DB: INSERT logs
         E-->>R: novo saldo
         R-->>O: "Movimentação registrada. Novo saldo: N"
@@ -89,7 +89,7 @@ sequenceDiagram
 | Decisão | Motivo |
 |---|---|
 | **Python + NumPy** no núcleo | Linguagem prioritária da disciplina, com processamento numérico em código nativo |
-| Ridge **implementado do zero** (sem scikit-learn) | Mostra domínio do algoritmo e permite a versão em Python puro, a vetorizada, a em lote e a em GPU com a mesma matemática |
+| Ridge **implementado do zero** (sem scikit-learn) | Permite a versão em Python puro, a vetorizada, a em lote e a em GPU com a mesma matemática |
 | **Multiprocessamento** em vez de threads | Em Python, o GIL impede threads de executar código Python em paralelo; processos usam todos os núcleos de verdade |
 | **Motor em lote** com `xp` (NumPy ou CuPy) | O mesmo código roda na CPU e na GPU; resolver P sistemas de uma vez aproveita melhor o BLAS |
 | **Flask** com Jinja2 | Leve, em Python (mesmo ecossistema do núcleo), simples de testar |

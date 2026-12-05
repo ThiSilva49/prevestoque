@@ -1,4 +1,4 @@
-# 04 · Banco de dados
+# 04 - Banco de dados
 
 O script completo está em [`prevestoque/schema.sql`](../prevestoque/schema.sql). O banco é SQLite com chaves estrangeiras ativas (`PRAGMA foreign_keys = ON`).
 
@@ -90,9 +90,9 @@ erDiagram
 | `usuarios` | Contas de acesso | `email` único; `perfil` em (admin, gerente, operador) |
 | `categorias` | Agrupamento de produtos | `nome` único; não é excluída se tiver produtos |
 | `fornecedores` | Origem da mercadoria | `prazo_entrega_dias` entre 1 e 30 (usado na sugestão de compra) |
-| `produtos` | Itens vendidos | `sku` único; `estoque_atual >= 0` também garantido pelo banco; preços ≥ 0 |
+| `produtos` | Itens vendidos | `sku` único; `estoque_atual >= 0` também garantido pelo banco; preços >= 0 |
 | `movimentacoes` | Histórico de entradas, saídas e ajustes | `tipo` em (entrada, saida, ajuste); índices por (produto, data) e (tipo, data) |
-| `previsoes` | Resultado de cada treinamento | Guarda a série prevista em JSON e as métricas (MAE do modelo, MAE da média móvel, σ, λ) |
+| `previsoes` | Resultado de cada treinamento | Guarda a série prevista em JSON e as métricas (MAE do modelo, MAE da média móvel, sigma e lambda) |
 | `benchmarks` | Medições de desempenho | Agrupadas por `lote` (uma execução com vários motores) |
 | `logs` | Auditoria | Toda ação relevante do sistema |
 

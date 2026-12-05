@@ -1,4 +1,4 @@
-# 02 · Casos de uso
+# 02 - Casos de uso
 
 ## Diagrama
 
@@ -34,17 +34,17 @@ flowchart LR
 
 ## Descrição dos principais casos de uso
 
-### UC04 · Registrar entrada ou saída
+### UC04 - Registrar entrada ou saída
 
 | | |
 |---|---|
 | **Ator** | Operador (ou superior) |
 | **Pré-condição** | Usuário autenticado; produto ativo |
-| **Fluxo principal** | 1. O usuário abre *Nova movimentação*. 2. Escolhe o produto, o tipo, a quantidade e a data. 3. O sistema valida as regras RN01–RN05. 4. Na mesma transação, o sistema grava a movimentação e atualiza o saldo. 5. Registra a auditoria. 6. Mostra o novo saldo. |
+| **Fluxo principal** | 1. O usuário abre *Nova movimentação*. 2. Escolhe o produto, o tipo, a quantidade e a data. 3. O sistema valida as regras RN01 a RN05. 4. Na mesma transação, o sistema grava a movimentação e atualiza o saldo. 5. Registra a auditoria. 6. Mostra o novo saldo. |
 | **Fluxo alternativo** | 3a. Saída maior que o saldo: a operação é recusada com a mensagem "Estoque insuficiente". 3b. Data futura, quantidade inválida ou produto inativo: a operação é recusada com a mensagem correspondente. |
 | **Pós-condição** | Saldo atualizado e movimentação registrada no histórico e na auditoria |
 
-### UC06 · Ajustar inventário
+### UC06 - Ajustar inventário
 
 | | |
 |---|---|
@@ -52,31 +52,31 @@ flowchart LR
 | **Fluxo principal** | Igual ao UC04 com tipo *ajuste*: a quantidade pode ser positiva ou negativa e a justificativa é obrigatória (RN03). |
 | **Exceção** | Operador tentando ajustar: a operação é recusada (a opção nem aparece na tela dele). |
 
-### UC09 · Gerar previsões de demanda
+### UC09 - Gerar previsões de demanda
 
 | | |
 |---|---|
 | **Ator** | Gerente |
 | **Pré-condição** | Pelo menos 154 dias de histórico de vendas (RN14) |
-| **Fluxo principal** | 1. O gerente abre *Previsão de demanda* e escolhe o motor de processamento. 2. O sistema monta as séries diárias de vendas de todos os produtos ativos. 3. Para cada produto, o núcleo escolhe o λ por validação cruzada, mede o erro no holdout de 28 dias, treina com todo o histórico e prevê 30 dias. 4. As previsões são gravadas com as métricas. 5. O sistema mostra o ganho em relação à média móvel. |
+| **Fluxo principal** | 1. O gerente abre *Previsão de demanda* e escolhe o motor de processamento. 2. O sistema monta as séries diárias de vendas de todos os produtos ativos. 3. Para cada produto, o núcleo escolhe o lambda por validação cruzada, mede o erro no holdout de 28 dias, treina com todo o histórico e prevê 30 dias. 4. As previsões são gravadas com as métricas. 5. O sistema mostra o ganho em relação à média móvel. |
 | **Fluxo alternativo** | 2a. Histórico insuficiente: o sistema avisa e não gera nada. |
 
-### UC10 · Consultar sugestão de compra
+### UC10 - Consultar sugestão de compra
 
 | | |
 |---|---|
 | **Ator** | Gerente |
 | **Pré-condição** | Previsões geradas (UC09) |
-| **Fluxo principal** | 1. O sistema combina a última previsão, o estoque atual, o prazo do fornecedor e o erro do modelo (RN09–RN11). 2. Classifica cada produto como *urgente*, *planejar* ou *ok*. 3. Mostra a quantidade, o custo e em quantos dias o estoque acaba. 4. O gerente pode exportar o pedido em CSV. |
+| **Fluxo principal** | 1. O sistema combina a última previsão, o estoque atual, o prazo do fornecedor e o erro do modelo (RN09 a RN11). 2. Classifica cada produto como *urgente*, *planejar* ou *ok*. 3. Mostra a quantidade, o custo e em quantos dias o estoque acaba. 4. O gerente pode exportar o pedido em CSV. |
 
-### UC11 · Executar benchmark
+### UC11 - Executar benchmark
 
 | | |
 |---|---|
 | **Ator** | Gerente |
 | **Fluxo principal** | 1. O gerente escolhe os motores e a quantidade de produtos. 2. O sistema roda o mesmo treinamento em cada motor e mede o tempo. 3. Confere se todos chegaram ao mesmo resultado. 4. Grava e exibe os tempos, a aceleração e o gráfico. |
 
-### UC13 · Manter usuários
+### UC13 - Manter usuários
 
 | | |
 |---|---|
