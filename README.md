@@ -267,7 +267,22 @@ prevestoque/
 | `prevestoque-banco` | Banco SQLite utilizado na demonstração |
 | `prevestoque-ia` | Modelo de previsão e motores de processamento |
 
-A documentação complementar está disponível em `prevestoque-backend/docs/`.
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [Manual do Usuário](prevestoque-backend/docs/09-manual-do-usuario.md) | Como usar cada tela do sistema |
+| [Manual Técnico](prevestoque-backend/docs/10-manual-tecnico.md) | Tecnologias, estrutura, instalação, configuração, segurança, testes e manutenção |
+| [Requisitos](prevestoque-backend/docs/01-requisitos.md) | Problema, objetivos, perfis, requisitos e regras de negócio |
+| [Casos de uso](prevestoque-backend/docs/02-casos-de-uso.md) | Diagrama e descrição dos casos de uso |
+| [Arquitetura](prevestoque-backend/docs/03-arquitetura.md) | Camadas do sistema, fluxos e decisões técnicas |
+| [Banco de dados](prevestoque-backend/docs/04-banco-de-dados.md) | Modelo entidade-relacionamento e dicionário de dados |
+| [IA e otimização](prevestoque-backend/docs/05-ia-e-otimizacao.md) | Modelo de previsão, validação e benchmarks |
+| [API](prevestoque-backend/docs/06-api.md) | Endpoints REST e exemplos |
+| [Testes](prevestoque-backend/docs/07-testes.md) | Testes automatizados e roteiro de demonstração |
+| [Sprints e equipe](prevestoque-backend/docs/08-sprints-e-equipe.md) | Organização da equipe e das sprints |
+
+O guia de instalação e execução está na seção [Como executar o projeto](#como-executar-o-projeto) e no Manual Técnico.
 
 ## Melhorias futuras
 

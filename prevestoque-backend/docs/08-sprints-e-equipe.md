@@ -21,7 +21,7 @@
 | **4** - Login e banco funcionando | Autenticação, perfis, cadastros, movimentações com regras | `auth.py`, `servicos/estoque.py`, `tests/test_regras.py` |
 | **5** - Núcleo de IA | Modelo Ridge em Python puro e NumPy, validação e previsões na tela | `nucleo/modelo_*.py`, `rotas/ia.py` |
 | **6** - Otimização | Multiprocessamento, motor em lote/GPU, benchmark, sugestão de compra | `nucleo/motores.py`, `modelo_lote.py`, `benchmark.py` |
-| **Final** - Vídeo de apresentação | Relatórios, testes completos, documentação e vídeo | `docs/05` a `08`, vídeo publicado |
+| **Final** - Vídeo de apresentação | Relatórios, testes completos, documentação e vídeo | `docs/05` a `10`, vídeo publicado |
 
 ## Checklist de cada orientação semanal
 
@@ -42,7 +42,7 @@ Levar sempre (a professora não aceita orientação só com slides):
 | Diferentes perfis de usuários | Operador, Gerente e Administrador |
 | Integração entre módulos | Estoque, previsão (IA), sugestão de compra e relatórios |
 | Funcionalidades completas | CRUDs, busca, filtros, paginação, relatórios, exportação, API, auditoria |
-| Documentação | `docs/` (8 documentos) + README |
+| Documentação | `docs/` (10 documentos, incluindo os manuais do usuário e técnico) + README |
 | Testes | 35 testes automatizados (`tests/`) |
 | IA / otimização / paralelismo / alto desempenho / GPU | `nucleo/`: Ridge do zero, vetorização, multiprocessamento, tensores em lote, CuPy/CUDA |
 | Python / C / C++ no núcleo | Núcleo 100% Python + NumPy (JS apenas na interface, via Chart.js) |
