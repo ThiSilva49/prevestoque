@@ -1,0 +1,23 @@
+# Ambientes virtuais
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Pasta criada pelo Flask ao rodar o sistema (guarda a chave secreta das sessões)
+instance/
+
+# Variáveis de ambiente e credenciais
+.env
+
+# Logs
+*.log
+
+# Editores e sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
