@@ -1,9 +1,4 @@
-"""Motor vetorizado com NumPy.
-
-Mesmo algoritmo do ``modelo_python``, mas as operações sobre linhas e
-colunas viram operações de matriz executadas em código nativo (BLAS),
-com somas acumuladas (cumsum) para as médias móveis em O(n).
-"""
+"""Motor vetorizado com NumPy (mesmo algoritmo do modelo_python)."""
 
 import numpy as np
 
@@ -13,7 +8,7 @@ _DIAS = np.arange(1, 7)
 
 
 def matriz_features(y, ord0, ts):
-    """Monta, de uma vez, as variáveis para prever y[t] para cada t em ``ts``."""
+    """Monta de uma vez as variáveis para prever y[t] para cada t em ts."""
     y = np.asarray(y, dtype=float)
     ts = np.asarray(ts)
     acum = np.concatenate(([0.0], np.cumsum(y)))

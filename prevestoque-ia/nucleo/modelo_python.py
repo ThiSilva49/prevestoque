@@ -1,10 +1,4 @@
-"""Motor de referência em Python puro (sem NumPy).
-
-É a versão "antes da otimização": usa apenas listas e laços. Serve como
-linha de base do benchmark e como prova de que entendemos cada passo do
-algoritmo (montagem das variáveis, regressão Ridge e resolução do sistema
-linear por eliminação de Gauss).
-"""
+"""Motor de referência em Python puro, usando só listas e laços."""
 
 import math
 
@@ -48,7 +42,7 @@ def resolver_sistema(A, b):
 
 
 def ajustar_ridge(X, y, lam):
-    """Regressão Ridge com variáveis padronizadas: (ZᵀZ + λI) w = Zᵀ(y - ȳ)."""
+    """Regressão Ridge com variáveis padronizadas."""
     n, f = len(X), len(X[0])
     mu = [sum(X[i][j] for i in range(n)) / n for j in range(f)]
     sd = []
@@ -106,7 +100,7 @@ def desvio(valores):
 
 
 def processar_serie(y, ord0, horizonte):
-    """Seleciona λ por validação cruzada, mede o erro no holdout e prevê o futuro."""
+    """Seleciona o lambda por validação cruzada, mede o erro no holdout e prevê o futuro."""
     y = [float(v) for v in y]
     n = len(y)
     treino = y[: n - HOLDOUT]

@@ -1,13 +1,4 @@
-"""Sugestão de compra baseada na previsão de demanda.
-
-Para cada produto:
-- prazo (L)            = prazo de entrega do fornecedor, em dias;
-- cobertura (C)        = dias que a compra deve cobrir depois de chegar (padrão 14);
-- estoque de segurança = z · σ · √L, com z = 1,65 (≈ 95% de nível de serviço) e
-  σ = desvio do erro diário do modelo medido no holdout;
-- ponto de pedido      = demanda prevista em L dias + estoque de segurança;
-- quantidade sugerida  = demanda prevista em (L + C) dias + segurança − estoque atual.
-"""
+"""Sugestão de compra baseada na previsão de demanda."""
 
 import math
 

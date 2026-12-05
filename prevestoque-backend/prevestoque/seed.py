@@ -124,7 +124,7 @@ def popular(db, dias=730, semente=42, fim=None, limite_produtos=None):
     movs = []
     for sku, nome, cat, forn, custo, venda, media in produtos:
         prazo = FORNECEDORES[forn][4]
-        minimo = math.ceil(media * 3)  # estoque mínimo ≈ 3 dias de venda
+        minimo = math.ceil(media * 3)  # estoque mínimo de cerca de 3 dias de venda
         demanda = simular_vendas(rng, media, cat, dias, ord0, sku)
         estoque = int(media * 20)
         movs.append((sku, "entrada", estoque, inicio.isoformat(), id_gerente, "Estoque inicial"))

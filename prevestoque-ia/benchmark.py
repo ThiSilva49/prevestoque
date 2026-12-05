@@ -1,8 +1,5 @@
 """Benchmark de linha de comando do núcleo computacional.
 
-Gera séries sintéticas (sem precisar do banco) e mede o tempo de cada motor
-para várias quantidades de produtos. Ótimo para mostrar no vídeo.
-
 Uso:
     python benchmark.py                    # 10, 50 e 200 produtos
     python benchmark.py --produtos 20 100  # tamanhos escolhidos

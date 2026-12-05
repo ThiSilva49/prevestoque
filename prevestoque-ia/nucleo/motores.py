@@ -41,12 +41,7 @@ def _tarefa_numpy(args):
 
 
 def processar(series, ord0, horizonte, modo="numpy_lote", workers=None):
-    """Processa várias séries alinhadas no tempo.
-
-    series: dict {id_produto: lista de vendas diárias}, todas do mesmo tamanho,
-            começando na data cujo ordinal é ``ord0``.
-    Retorna (resultados, segundos) onde resultados = {id_produto: dict}.
-    """
+    """Processa as séries de vendas de vários produtos e devolve (resultados, segundos)."""
     if modo not in MODOS:
         raise ValueError(f"Modo desconhecido: {modo}")
     ids = list(series)

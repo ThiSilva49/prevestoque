@@ -1,19 +1,10 @@
-"""Motor em lote: todos os produtos de uma vez, em tensores 3D.
-
-Em vez de treinar um produto por vez, empilhamos as séries de P produtos
-numa matriz (P × n) e as variáveis num tensor (P × T × F). Os P sistemas
-lineares do Ridge são resolvidos juntos (``linalg.solve`` em lote) e a
-previsão recursiva avança um dia para todos os produtos ao mesmo tempo.
-
-O código recebe o módulo de arrays ``xp`` como parâmetro: com ``numpy``
-roda na CPU; com ``cupy`` exatamente o mesmo código roda na GPU (CUDA).
-"""
+"""Motor em lote: processa todos os produtos de uma vez (NumPy na CPU ou CuPy na GPU)."""
 
 from .parametros import HOLDOUT, LAMBDAS, MIN_HIST, N_DOBRAS, PASSO_CV
 
 
 def matriz_features(xp, Y, ord0, ts):
-    """Y: (P, n). Retorna o tensor (P, T, F) de variáveis para os índices ``ts``."""
+    """Monta as variáveis de todos os produtos para os índices ts."""
     ts = xp.asarray(ts)
     P = Y.shape[0]
     T = ts.shape[0]
@@ -35,7 +26,7 @@ def matriz_features(xp, Y, ord0, ts):
 
 
 def ajustar_ridge(xp, X, Yt, lams):
-    """X: (P,T,F), Yt: (P,T), lams: (P,). Resolve os P sistemas de uma vez."""
+    """Resolve o Ridge de todos os produtos de uma vez."""
     mu = X.mean(axis=1)
     sd = X.std(axis=1)
     sd = xp.where(sd == 0, 1.0, sd)

@@ -16,6 +16,38 @@ O PrevEstoque foi desenvolvido para trabalhar com essas duas situações, utiliz
 
 Nos testes realizados com a base de demonstração, o modelo apresentou um erro 22% menor que a média móvel de 28 dias, obtendo resultados melhores em 30 dos 36 produtos avaliados.
 
+## Telas do sistema
+
+### Painel
+
+Visão geral com faturamento, valor em estoque, produtos abaixo do mínimo e gráficos de vendas.
+
+![Painel](imagens/painel.png)
+
+### Previsão de demanda
+
+Resultado do treinamento do modelo, com a comparação do erro de cada produto em relação à média móvel.
+
+![Previsão de demanda](imagens/previsao-de-demanda.png)
+
+### Histórico e previsão de um produto
+
+Vendas reais e previsão dos próximos 30 dias, junto com a sugestão de compra do produto.
+
+![Histórico e previsão de um produto](imagens/produto-previsao.png)
+
+### Sugestão de compra
+
+Produtos classificados como urgentes ou a planejar, com ponto de pedido, quantidade e custo estimado.
+
+![Sugestão de compra](imagens/sugestao-de-compra.png)
+
+### Desempenho do processamento
+
+Comparação de tempo entre os motores de processamento executada pelo próprio sistema.
+
+![Desempenho do processamento](imagens/desempenho.png)
+
 ## Tecnologias utilizadas
 
 | Área | Tecnologias |
@@ -129,6 +161,14 @@ Os testes foram realizados com 730 dias de histórico por produto.
 O processamento em lote foi escolhido como padrão do sistema, pois apresentou o melhor desempenho para a quantidade de produtos típica de um pequeno estabelecimento. Com volumes muito grandes, como 1000 produtos, o multiprocessamento se mostrou mais rápido.
 
 ## Como executar o projeto
+
+### Forma rápida
+
+Depois de clonar ou baixar o repositório, dê dois cliques no arquivo `iniciar.bat`, na raiz do projeto. Ele cria o ambiente virtual, instala as dependências, gera uma base de demonstração e abre o sistema no navegador.
+
+É necessário ter o Python 3.10 ou mais recente instalado.
+
+### Passo a passo
 
 As instruções abaixo consideram Windows e PowerShell.
 
